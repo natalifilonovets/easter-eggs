@@ -1,0 +1,179 @@
+<div id="gameContainer">
+<style>
+#gameContainer {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    font-family: Arial;
+}
+
+/* ФОН */
+#gameContainer::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: url('https://i.postimg.cc/J7qfQPZ4/hlkhlhl.webp') no-repeat center center;
+    background-size: cover;
+    z-index: -1;
+}
+
+/* ВОПРОС */
+#questionBox {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.5);
+    padding: 15px 25px;
+    border-radius: 15px;
+    color: white;
+    font-size: 22px;
+    text-align: center;
+    z-index: 10;
+    max-width: 90%;
+}
+
+/* ЯЙЦА */
+.egg {
+    position: absolute;
+    width: 180px;
+    height: 240px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* ТЕКСТ */
+.egg span {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 0 10px black, 0 0 20px black;
+    padding: 10px;
+    text-align: center;
+}
+</style>
+
+<div id="questionBox"></div>
+
+<div id="egg1" class="egg" style="background-image:url('https://i.postimg.cc/T1YHSvgn/6.png')">
+    <span id="text1"></span>
+</div>
+
+<div id="egg2" class="egg" style="background-image:url('https://i.postimg.cc/15dYWTt4/5.png')">
+    <span id="text2"></span>
+</div>
+
+<script>
+const questions = [
+{q: "Children ___ (wake up) early on Easter Sunday.", a: "wake up", b: "wakes up"},
+{q: "Families ___ (paint) eggs with bright colours.", a: "paint", b: "paints"},
+{q: "My grandma ___ (bake) hot cross buns for Easter.", a: "bakes", b: "bake"},
+{q: "We ___ (go) to church on Easter morning.", a: "go", b: "goes"},
+{q: "The little bunny ___ (carry) a basket full of sweets.", a: "carries", b: "carry"},
+{q: "People ___ (say) \"Happy Easter!\" to their friends.", a: "say", b: "says"},
+{q: "Spring ___ (bring) flowers and warm sunshine.", a: "brings", b: "bring"},
+{q: "My brother ___ (collect) chocolate eggs every year.", a: "collects", b: "collect"},
+{q: "Eggs ___ (symbolize) new life in spring.", a: "symbolize", b: "symbolizes"}
+];
+
+let current = 0;
+
+const container = document.getElementById("gameContainer");
+const egg1 = document.getElementById("egg1");
+const egg2 = document.getElementById("egg2");
+const text1 = document.getElementById("text1");
+const text2 = document.getElementById("text2");
+const qBox = document.getElementById("questionBox");
+
+let eggs = [
+    {el: egg1, x: 50, y: 50, vx: 2, vy: 2},
+    {el: egg2, x: 200, y: 150, vx: -2, vy: 2}
+];
+
+function loadQuestion() {
+    if (current >= questions.length) {
+        qBox.innerHTML = "🐣 Good job! You found the Easter egg, run and get it!";
+        egg1.style.display = "none";
+        egg2.style.display = "none";
+        return;
+    }
+
+    let q = questions[current];
+    qBox.innerHTML = q.q;
+
+    let swap = Math.random() > 0.5;
+
+    if (swap) {
+        text1.innerHTML = q.a;
+        text2.innerHTML = q.b;
+        egg1.dataset.correct = "true";
+        egg2.dataset.correct = "false";
+    } else {
+        text1.innerHTML = q.b;
+        text2.innerHTML = q.a;
+        egg1.dataset.correct = "false";
+        egg2.dataset.correct = "true";
+    }
+
+    egg1.style.display = "flex";
+    egg2.style.display = "flex";
+}
+
+function update() {
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    eggs.forEach(e => {
+        e.x += e.vx;
+        e.y += e.vy;
+
+        if (e.x <= 0 || e.x >= w - 180) e.vx *= -1;
+        if (e.y <= 0 || e.y >= h - 240) e.vy *= -1;
+
+        e.el.style.left = e.x + "px";
+        e.el.style.top = e.y + "px";
+    });
+
+    let a = eggs[0];
+    let b = eggs[1];
+
+    let dx = a.x - b.x;
+    let dy = a.y - b.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+
+    if (dist < 150) {
+        let tx = a.vx;
+        let ty = a.vy;
+
+        a.vx = b.vx;
+        a.vy = b.vy;
+
+        b.vx = tx;
+        b.vy = ty;
+    }
+
+    requestAnimationFrame(update);
+}
+
+function clickEgg(egg) {
+    if (egg.dataset.correct === "true") {
+        current++;
+        loadQuestion();
+    } else {
+        egg.style.display = "none";
+    }
+}
+
+egg1.onclick = () => clickEgg(egg1);
+egg2.onclick = () => clickEgg(egg2);
+
+loadQuestion();
+update();
+</script>
+</div>
